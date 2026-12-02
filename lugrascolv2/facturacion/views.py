@@ -755,13 +755,23 @@ def detallesFactura(request):
     
     
 def convertir_a_numero(cadena):
-    # Reemplazar el punto (.) con nada (eliminar separadores de miles)
-    cadena = cadena.replace('.', '')
-    # Reemplazar la coma (,) con un punto (.) para el separador decimal
-    cadena = cadena.replace(',', '.')
-    # Convertir la cadena a un número flotante
-    numero = float(cadena)
-    return numero
+    cadena = str(cadena).strip()
+    if not cadena:
+        return 0.0
+    
+    # Si tiene ambos separadores, el que esté más a la derecha es el decimal
+    if ',' in cadena and '.' in cadena:
+        if cadena.rfind(',') > cadena.rfind('.'):
+            # Formato latino: 9.966.134,454 -> quitamos puntos, coma pasa a punto
+            cadena = cadena.replace('.', '').replace(',', '.')
+        else:
+            # Formato americano: 9,966,134.454 -> quitamos comas
+            cadena = cadena.replace(',', '')
+    # Si solo tiene comas (ej. 1250,50)
+    elif ',' in cadena:
+        cadena = cadena.replace(',', '.')
+        
+    return float(cadena)
 
 def convertir_a_numero_entero(cadena):
     # Reemplazar el punto (.) con nada (eliminar separadores de miles)
